@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Feuille de garde · maquette 2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barre" id="tete"></header>
+<nav class="etapes" id="etapes"></nav>
+<main id="contenu"></main>
+<footer class="pied" id="pied"></footer>
+
+<dialog id="dlg-agents">
+  <div class="dlg-t">
+    <h2>Agents <small id="ag-nb"></small></h2>
+    <input type="search" id="ag-filtre" placeholder="Filtrer : nom, SPP, SPV, S3…">
+    <button data-act="ag-ajout">+ Ajouter un agent</button>
+    <span class="pousse"></span>
+    <button class="lien" data-act="reinit">Remettre la maquette à zéro</button>
+    <button class="pr" data-act="ag-fermer">Fermer</button>
+  </div>
+  <div class="defile">
+    <table class="agents">
+      <thead><tr><th>Nom</th><th>Grade</th><th>Statut</th><th>Section</th><th>Régime</th><th>Compétences</th><th></th></tr></thead>
+      <tbody id="ag-corps"></tbody>
+    </table>
+  </div>
+</dialog>
+
+<div id="impression"></div>
+<script src="app.js"></script>
+</body>
+</html>
