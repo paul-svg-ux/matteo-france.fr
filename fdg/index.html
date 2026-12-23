@@ -12,23 +12,39 @@
 <main id="contenu"></main>
 <footer class="pied" id="pied"></footer>
 
-<dialog id="dlg-agents">
+<dialog id="dlg-SPP">
   <div class="dlg-t">
-    <h2>Agents <small id="ag-nb"></small></h2>
-    <input type="search" id="ag-filtre" placeholder="Filtrer : nom, SPP, SPV, S3…">
-    <button data-act="ag-ajout">+ Ajouter un agent</button>
+    <h2>Professionnels de la section <small class="ag-nb"></small></h2>
+    <input type="search" class="ag-filtre" placeholder="Filtrer : nom, matricule…">
+    <button data-act="ag-ajout">+ Ajouter un SPP</button>
     <span class="pousse"></span>
-    <button class="lien" data-act="reinit">Remettre la maquette à zéro</button>
     <button class="pr" data-act="ag-fermer">Fermer</button>
   </div>
   <div class="defile">
     <table class="agents">
-      <thead><tr><th>Nom</th><th>Grade</th><th>Statut</th><th>Section</th><th>Régime</th><th>Compétences</th><th></th></tr></thead>
-      <tbody id="ag-corps"></tbody>
+      <thead><tr><th>Nom</th><th>Matricule</th><th>Grade</th><th>Section</th><th>Régime</th><th>Compétences</th><th></th></tr></thead>
+      <tbody></tbody>
     </table>
   </div>
 </dialog>
 
+<dialog id="dlg-SPV">
+  <div class="dlg-t">
+    <h2>Volontaires <small class="ag-nb"></small></h2>
+    <input type="search" class="ag-filtre" placeholder="Filtrer : nom, matricule…">
+    <button data-act="ag-ajout">+ Ajouter un SPV</button>
+    <span class="pousse"></span>
+    <button class="pr" data-act="ag-fermer">Fermer</button>
+  </div>
+  <div class="defile">
+    <table class="agents">
+      <thead><tr><th>Nom</th><th>Matricule</th><th>Grade</th><th>Compétences</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</dialog>
+
+<div id="menu" hidden></div>
 <div id="impression"></div>
 <script src="app.js"></script>
 </body>
