@@ -354,7 +354,7 @@
     const g = garde(), vac = p => Object.values(POSTES).filter(s => s.cell && !g.aff[p][s.id]).length;
     return `<div class="outils"><span class="etat ${g.enregistree ? 'oui' : 'non'}">${g.enregistree ? '✓ Garde enregistrée dans la base — les répartitions en tiennent compte' : 'Garde non enregistrée'}</span>
         <span class="aide">Postes vacants : ${vac('J')} le jour, ${vac('N')} la nuit</span><span class="pousse"></span>
-        <button data-act="imprimer">Imprimer jour et nuit</button><button data-act="imprimer" data-per="J">Imprimer le jour</button><button data-act="imprimer" data-per="N">Imprimer la nuit</button>
+        <button data-act="imprimer">Imprimer les feuilles de jour et nuit</button><button data-act="imprimer" data-per="J">Imprimer la feuille de jour</button><button data-act="imprimer" data-per="N">Imprimer la feuille de nuit</button>
         <button class="pr" data-act="enregistrer">${g.enregistree ? 'Enregistrer à nouveau' : 'Enregistrer dans la base'}</button>
         ${g.enregistree ? '<button data-act="suivante">Préparer la garde suivante ▶</button>' : ''}</div>
       <div class="fin"><div><section class="carte apercu">${feuilleHTML('J', false)}</section><section class="carte apercu">${feuilleHTML('N', false)}</section></div>
