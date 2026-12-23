@@ -14,21 +14,24 @@
 
   /* ---------- référentiel ---------- */
   // Compétences des professionnels : colonnes de l'onglet SPÉCIALITÉ du classeur d'origine. Les volontaires ont leur propre liste, plus courte.
-  const COMP_SPP = { ca_fpt: 'CA FPT', ca_epa: 'CA EPA', vsav: 'VSAV', ca_fptl: 'CA FPTL', cond_epa: 'Cond. EPA', cond_feu: 'Cond. feu', vlm: 'VLM', reserve: 'Réserve', bat_ce: 'Chef BAT', bal_ce: 'Chef BAL', bat_bal: 'BAT et BAL', chimie: 'Chimie', nautique: 'Nautique', gmp: 'GMP', sd: 'SD', gaff: 'GAFF', cours: 'Cours et contenair', smur: 'SMUR', remise: 'Remise', magasin: 'Magasin', eap: 'EAP' };
+  const COMP_SPP = { ca_fpt: 'CA FPT', ca_epa: 'CA EPA', ca1: 'CA 1 équipe', cond_vsav: 'Cond. VSAV', eq_vsav: 'Équipier VSAV', ca_fptl: 'CA FPTL', cond_epa: 'Cond. EPA', cond_feu: 'Cond. feu', vlm: 'VLM', reserve: 'Réserve', chef_eq: 'Chef d’équipe', eq_feu: 'Équipier feu', chimie: 'Chimie', nautique: 'Nautique', gmp: 'GMP', sd: 'SD', gaff: 'GAFF', smur: 'SMUR', remise: 'Remise', magasin: 'Magasin', eap: 'EAP' };
   const COMP_SPV = { ca1: 'CA 1 équipe', cond_vsav: 'Cond. VSAV', eq_vsav: 'Équipier VSAV', cond_vlm: 'Cond. VLM', chef_eq: 'Chef d’équipe', eq_feu: 'Équipier feu' };
   const COMP = Object.assign({}, COMP_SPP, COMP_SPV);
   const compsDe = a => a.statut === 'SPP' ? COMP_SPP : COMP_SPV;
-  const GRADES = ['SAP', 'CAP', 'CCH', 'SGT', 'SGC', 'ADJ', 'ADC', 'LT', 'CNE'];
-  const RANG = { SAP: 0, CAP: 1, CCH: 2, SGT: 3, SGC: 3, ADJ: 4, ADC: 5, LT: 6, CNE: 7 };
+  const GRADES = ['SAP', 'CAP', 'CAC', 'SGT', 'SGC', 'ADJ', 'ADC', 'LT', 'CNE'];
+  const RANG = { SAP: 0, CAP: 1, CAC: 2, SGT: 3, SGC: 3, ADJ: 4, ADC: 5, LT: 6, CNE: 7 };
+  // Fonctions qui donnent un compte de connexion (identifiant = matricule).
+  const FONCTIONS = ['Chef de garde', 'Chef de section', 'Adjoint chef de section'];
+  const ANCIENNES = { vsav: ['ca1', 'cond_vsav', 'eq_vsav'], bat_ce: ['chef_eq'], bal_ce: ['chef_eq'], bat_bal: ['eq_feu'], cours: [] }; // compétences renommées ou supprimées
   const ST_GARDE = ['Garde 24 h', 'Garde jour', 'Garde nuit'], ST_ABS = ['Congé', 'Syndicat', 'Stage', 'Maladie / AT'];
 
   // Postes de la feuille qui reçoivent un agent : cellule de la feuille d'origine, compétences acceptées (SPP et/ou SPV), famille.
   const POSTES = {};
   const poste = (id, cell, comp, fam, nom) => { POSTES[id] = { id, cell, comp, fam, nom }; };
-  ['B', 'C', 'D'].forEach((c, i) => { const v = 'VSAV ' + (i + 1); poste(`VSAV${i + 1}.ca`, c + 12, ['vsav', 'ca1'], 'san', v + ' · chef d’agrès'); poste(`VSAV${i + 1}.cond`, c + 13, ['vsav', 'cond_vsav'], 'san', v + ' · conducteur'); poste(`VSAV${i + 1}.eq`, c + 14, ['vsav', 'eq_vsav'], 'san', v + ' · équipier'); });
+  ['B', 'C', 'D'].forEach((c, i) => { const v = 'VSAV ' + (i + 1); poste(`VSAV${i + 1}.ca`, c + 12, ['ca1'], 'san', v + ' · chef d’agrès'); poste(`VSAV${i + 1}.cond`, c + 13, ['cond_vsav'], 'san', v + ' · conducteur'); poste(`VSAV${i + 1}.eq`, c + 14, ['eq_vsav'], 'san', v + ' · équipier'); });
   poste('VLM.cond', 'E12', ['vlm', 'cond_vlm'], 'vlm', 'VLM');
   poste('FPT.ca', 'C16', ['ca_fpt'], 'inc', 'Chef d’agrès FPT'); poste('FPTL.ca', 'C17', ['ca_fptl'], 'inc', 'Chef d’agrès FPTL'); poste('FPT.cond', 'C18', ['cond_feu'], 'inc', 'Conducteur feu');
-  poste('BAT.chef', 'C19', ['bat_ce', 'chef_eq'], 'inc', 'Chef BAT'); poste('BAT.eq', 'C20', ['bat_bal', 'eq_feu'], 'inc', 'Équipier BAT'); poste('BAL.chef', 'C21', ['bal_ce', 'chef_eq'], 'inc', 'Chef BAL'); poste('BAL.eq', 'C22', ['bat_bal', 'eq_feu'], 'inc', 'Équipier BAL');
+  poste('BAT.chef', 'C19', ['chef_eq'], 'inc', 'Chef BAT'); poste('BAT.eq', 'C20', ['eq_feu'], 'inc', 'Équipier BAT'); poste('BAL.chef', 'C21', ['chef_eq'], 'inc', 'Chef BAL'); poste('BAL.eq', 'C22', ['eq_feu'], 'inc', 'Équipier BAL');
   poste('EPA.ca', 'D17', ['ca_epa'], 'epc', 'Chef d’agrès EPC'); poste('EPA.cond', 'D18', ['cond_epa'], 'epc', 'Conducteur EPC');
   // La compétence « réserve » : un seul conducteur, inscrit à la fois en VSR et en DIVERS.
   poste('VSR.cond', 'E18', ['reserve'], 'res', 'Conducteur VSR et divers');
@@ -37,11 +40,11 @@
   const nomComps = comps => comps.map(c => COMP[c]).join(' ou ');
   const posteParCell = Object.fromEntries(Object.values(POSTES).filter(p => p.cell).map(p => [p.cell, p]));
   // Listes de candidats affichées de part et d'autre de la feuille : [titre, compétences acceptées, famille]
-  const LISTES_G = [['CA FPT', ['ca_fpt'], 'inc'], ['CA FPTL', ['ca_fptl'], 'inc'], ['CA EPA', ['ca_epa'], 'epc'], ['Cond. feu', ['cond_feu'], 'inc'], ['Cond. EPA', ['cond_epa'], 'epc'], ['Chef BAT', ['bat_ce', 'chef_eq'], 'inc'], ['Chef BAL', ['bal_ce', 'chef_eq'], 'inc'], ['Éq. BAT / BAL', ['bat_bal', 'eq_feu'], 'inc'], ['Réserve', ['reserve'], 'res']];
+  const LISTES_G = [['CA FPT', ['ca_fpt'], 'inc'], ['CA FPTL', ['ca_fptl'], 'inc'], ['CA EPA', ['ca_epa'], 'epc'], ['Cond. feu', ['cond_feu'], 'inc'], ['Cond. EPA', ['cond_epa'], 'epc'], ['Chef d’équipe BAT / BAL', ['chef_eq'], 'inc'], ['Équipier BAT / BAL', ['eq_feu'], 'inc'], ['Réserve', ['reserve'], 'res']];
   // Familles du classeur d'origine (onglets SANITAIRE, VLM, INCENDIE, EPC, RESERVE).
   const FAMS = { san: 'Sanitaire', vlm: 'VLM', inc: 'Incendie', epc: 'EPC', res: 'Réserve' };
   const slotsDe = comp => Object.values(POSTES).filter(p => p.comp.join() === comp.join()); // cases de la feuille alimentées par une liste
-  const LISTES_D = [['VSAV · chef d’agrès', ['vsav', 'ca1'], 'san'], ['VSAV · conducteur', ['vsav', 'cond_vsav'], 'san'], ['VSAV · équipier', ['vsav', 'eq_vsav'], 'san'], ['Cond. VLM', ['vlm', 'cond_vlm'], 'vlm']];
+  const LISTES_D = [['VSAV · chef d’agrès', ['ca1'], 'san'], ['VSAV · conducteur', ['cond_vsav'], 'san'], ['VSAV · équipier', ['eq_vsav'], 'san'], ['Cond. VLM', ['vlm', 'cond_vlm'], 'vlm']];
 
   /* ---------- dates ---------- */
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -58,25 +61,25 @@
   function competences(grade, statut, r) {
     const c = new Set(), p = x => r() < x, g = RANG[grade], si = (cond, k) => { if (cond) c.add(k); };
     if (statut === 'SPP') {
-      si(grade !== 'LT' && p(.92), 'vsav'); si(grade !== 'LT', 'bat_bal');
+      if (grade !== 'LT' && p(.92)) { c.add('eq_vsav'); c.add('cond_vsav'); si(g >= 2, 'ca1'); } si(grade !== 'LT', 'eq_feu');
       si(g >= 5 || (g === 4 && p(.5)), 'ca_fpt'); si(g === 6 || (g === 5 && p(.8)) || (g === 4 && p(.4)), 'ca_epa'); si(g >= 4 || (grade === 'SGC' && p(.5)), 'ca_fptl');
       si(g >= 1 && g <= 5 && p(.55), 'cond_feu'); si(g >= 1 && g <= 5 && p(.35), 'cond_epa'); si(g >= 3 && g <= 5 && p(.7), 'vlm'); si(g >= 3 && p(.8), 'reserve');
-      si(g >= 2 && g <= 5, 'bat_ce'); si(g >= 2 && g <= 5 && p(.85), 'bal_ce');
+      si(g >= 2 && g <= 5, 'chef_eq');
       si(p(.1), 'chimie'); si(p(.15), 'nautique'); si(p(.08), 'gmp'); si(p(.08), 'sd'); si(p(.15), 'gaff');
-      si(g <= 3 && p(.4), 'cours'); si(p(.2), 'smur'); si(p(.25), 'remise'); si(p(.2), 'magasin'); si(p(.25), 'eap');
+      si(p(.2), 'smur'); si(p(.25), 'remise'); si(p(.2), 'magasin'); si(p(.25), 'eap');
     } else {
       c.add('eq_vsav'); si(!(grade === 'SAP' && p(.34)), 'eq_feu');
       si(g >= 2, 'chef_eq'); si(g >= 3, 'ca1'); si(g >= 1 && p(.6), 'cond_vsav'); si(g >= 3 && p(.5), 'cond_vlm');
     }
     return Object.keys(compsDe({ statut })).filter(k => c.has(k));
   }
-  const NB_CHEFS = 4; // chefs de garde par section
+  const NB_CHEFS = 4; // comptes par section : chef de section, adjoint, deux chefs de garde
   function semer() {
     const out = [], mats = new Set(); let n = 0;
     const matricule = id => { const r = rng('m' + id); let m; do m = String(10000 + Math.floor(r() * 90000)); while (mats.has(m)); mats.add(m); return m; };
-    const SPP = 'LT ADC ADC ADC ADC ADC ADJ ADJ ADJ ADJ SGC SGC SGC SGC SGT SGT SGT CCH CCH CCH CAP CAP'.split(' '), SPV = 'ADJ SGT SGT CCH CCH CAP CAP SAP SAP SAP'.split(' ');
-    const creer = (id, grade, statut, section, regime, chef = false) => { const r = rng('a' + id); out.push({ id, matricule: matricule(id), nom: NOMS[n++], grade, statut, section, regime, chef, comp: competences(grade, statut, r) }); };
-    for (let s = 1; s <= 4; s++) SPP.forEach((g, i) => creer(`s${s}p${i + 1}`, g, 'SPP', s, i % 3 !== 2 ? '24H' : '12H', i < NB_CHEFS)); // les premiers de la liste sont les chefs de garde
+    const SPP = 'LT ADC ADC ADC ADC ADC ADJ ADJ ADJ ADJ SGC SGC SGC SGC SGT SGT SGT CAC CAC CAC CAP CAP'.split(' '), SPV = 'ADJ SGT SGT CAC CAC CAP CAP SAP SAP SAP'.split(' ');
+    const creer = (id, grade, statut, section, regime, fonction = '') => { const r = rng('a' + id); out.push({ id, matricule: matricule(id), nom: NOMS[n++], grade, statut, section, regime, chef: !!fonction, fonction, comp: competences(grade, statut, r) }); };
+    for (let s = 1; s <= 4; s++) SPP.forEach((g, i) => creer(`s${s}p${i + 1}`, g, 'SPP', s, i % 3 !== 2 ? '24H' : '12H', i === 0 ? FONCTIONS[1] : i === 1 ? FONCTIONS[2] : i < NB_CHEFS ? FONCTIONS[0] : '')); // les premiers de la liste ont un compte
     for (let k = 0; k < 3; k++) SPV.forEach((g, i) => creer(`v${k}${i}`, g, 'SPV', null, '12H'));
     return out;
   }
@@ -112,12 +115,12 @@
   const gerable = (a, u = moi()) => !!u && !!a && (a.statut === 'SPV' || a.section === u.section || a.section == null);
   function loginHTML() {
     const chefs = s => etat.agents.filter(a => a.chef && a.section === s);
-    return `<div class="login"><form class="carte" id="f-login"><h2>Connexion</h2><p class="note">Accès réservé aux chefs de garde.</p>
+    return `<div class="login"><form class="carte" id="f-login"><h2>Connexion</h2><p class="note">Accès réservé aux chefs de garde, chefs de section et adjoints.</p>
         <label>Matricule<input name="mat" id="l-mat" inputmode="numeric" autocomplete="username" required></label>
         <label>Mot de passe<input name="mdp" id="l-mdp" type="password" autocomplete="current-password" required></label>
         ${erreurLogin ? `<p class="erreur">${esc(erreurLogin)}</p>` : ''}<button class="pr">Se connecter</button></form>
       <section class="carte"><h2>Comptes de démonstration <small>données fictives — mot de passe : ${MDP_DEMO}</small></h2>
-        <div class="demo">${[1, 2, 3, 4].map(s => `<div><h3>Section ${s}</h3>${chefs(s).map(a => `<button data-act="demo" data-mat="${esc(a.matricule)}">${esc(nomAff(a))}<small>${esc(a.matricule)}</small></button>`).join('') || '<em>aucun chef de garde</em>'}</div>`).join('')}</div>
+        <div class="demo">${[1, 2, 3, 4].map(s => `<div><h3>Section ${s}</h3>${chefs(s).map(a => `<button data-act="demo" data-mat="${esc(a.matricule)}">${esc(nomAff(a))}<small>${esc(a.fonction)} · ${esc(a.matricule)}</small></button>`).join('') || '<em>aucun compte</em>'}</div>`).join('')}</div>
         <p class="note">Cliquer sur un compte remplit le formulaire. <button class="lien" data-act="reinit">Remettre la maquette à zéro</button></p></section></div>`;
   }
   let per = 'J';
@@ -168,6 +171,11 @@
   }
   // Ancien piquet « VTU / divers » : fusionné avec le conducteur VSR.
   function normaliser() {
+    etat.agents.forEach(a => {
+      if (a.chef && !FONCTIONS.includes(a.fonction)) a.fonction = FONCTIONS[0]; else if (!a.chef) a.fonction = '';
+      if (a.grade === 'CCH') a.grade = 'CAC'; // ancien libellé du grade
+      if (a.comp.some(c => c in ANCIENNES)) { const c = new Set(a.comp.flatMap(x => x in ANCIENNES ? ANCIENNES[x] : [x])); a.comp = Object.keys(compsDe(a)).filter(k => c.has(k)); }
+    });
     for (const id in etat.journal) etat.journal[id].forEach(e => { for (const p of 'JN') if (e[p] === 'VTU.cond') e[p] = 'VSR.cond'; });
     for (const k in etat.gardes) { const g = etat.gardes[k]; if (g.aff) for (const p of 'JN') { const aff = g.aff[p] || {}; if (aff['VTU.cond']) { if (!aff['VSR.cond']) aff['VSR.cond'] = aff['VTU.cond']; delete aff['VTU.cond']; } } }
   }
@@ -195,6 +203,9 @@
   // La nuit reprend le jour : agents encore présents la nuit (les 12 h jour sortent), dans les cases restées vides, et saisies libres.
   function recopierJour() { const g = garde(); for (const s in g.aff.J) { const a = agent(g.aff.J[s]); if (a && present(a, 'N') && !g.aff.N[s] && !posteDe(a.id, 'N')) g.aff.N[s] = a.id; } for (const c in g.libre.J) if (!g.libre.N[c] && !g.aff.N['@' + c]) g.libre.N[c] = g.libre.J[c]; }
   const preparerNuit = () => { if (!Object.keys(garde().aff.N).length) recopierJour(); }; // tant que la feuille de nuit est vide
+  // Numéros des VSAV : propres à chaque garde ; une garde qui n'a pas les siens reprend les derniers saisis.
+  const VSAV_DEFAUT = ['769', '678', '685']; // seul le numéro se modifie, le mot « VSAV » est fixe
+  const nomsVsav = g => (g.vsav || etat.vsav || VSAV_DEFAUT).slice(0, 3).map(x => String(x).replace(/^\s*VSAV\s*/i, ''));
   function affecter(p, slot, id) { const aff = garde().aff[p]; for (const k in aff) if (aff[k] === id) delete aff[k]; aff[slot] = id; }
   function nettoyer() { const g = garde(), ids = new Set(effectif().map(a => a.id)); for (const p of 'JN') for (const k in g.aff[p]) { const a = agent(g.aff[p][k]); if (!posteDuSlot(k) || !a || !ids.has(a.id) || !present(a, p)) delete g.aff[p][k]; } }
 
@@ -218,7 +229,7 @@
     etaler(pres.filter(a => a.statut === 'SPV').map(nomAff), 6).forEach((t, i) => A('G' + (7 + i), t));
     etaler(pres.filter(a => groupe(a) === 1).map(nomAff), 6).forEach((t, i) => A('H' + (7 + i), t));
     E('A8', 'Csat jour', 'n'); X('B8', 'g'); E('A9', 'Csat nuit', 'n'); X('B9', 'g');
-    E('B11', 'VSAV 769', 'p'); E('C11', 'VSAV 678', 'p'); E('D11', 'VSAV 685', 'p'); E('E11', 'VLM', 'p');
+    nomsVsav(g).forEach((t, i) => { P['BCD'[i] + 11] = { vsav: i, t, cl: 'eti p' }; }); E('E11', 'VLM', 'p'); // numéros de VSAV modifiables
     E('A12', 'Chef d’Agrès', 'n'); E('A13', 'Conducteur', 'n'); E('A14', 'Equipier', 'n');
     E('G13', 'HYDRANT', 'p'); E('H13', 'REMPLACEMENT', 'p'); X('G14'); X('H14'); X('G15'); X('H15');
     E('A16', 'Chef d’Agrès FPT', 'r'); E('D16', 'EPC BEAL', 'p'); E('E16', 'VSR', 'p'); E('F16', 'DIVERS', 'p'); X('H16');
@@ -247,6 +258,7 @@
         const att = (f[0] > 1 ? ` colspan="${f[0]}"` : '') + (f[1] > 1 ? ` rowspan="${f[1]}"` : '');
         if (!s) { h += `<td class="v"${att}></td>`; continue; }
         if (s.slot) { const a = agent(g.aff[p][s.slot]); h += `<td class="slot ${s.cl}"${att} data-slot="${s.slot}" title="${esc(POSTES[s.slot].nom)} — ${esc(nomComps(POSTES[s.slot].comp))}">${a ? (edition ? pion(a, p, s.slot) : esc(nomAff(a))) : ''}</td>`; }
+        else if (s.vsav != null) h += `<td class="${s.cl} vsav"${att}>VSAV ${edition ? `<input data-chg="vsav" data-i="${s.vsav}" value="${esc(s.t)}" maxlength="6" title="Numéro du VSAV pour cette garde — modifiable">` : esc(s.t)}</td>`;
         else if (s.libre) { const k = '@' + s.libre, a = agent(g.aff[p][k]), txt = g.libre[p][s.libre] || ''; h += `<td class="libre ${s.cl}"${att} data-slot="${k}">${a ? (edition ? pion(a, p, k) : esc(nomAff(a))) : edition ? `<input data-chg="libre" data-cell="${s.libre}" value="${esc(txt)}">` : esc(txt)}</td>`; }
         else h += `<td class="${s.cl}"${att}${s.auto ? ` data-auto="${s.auto}"` : ''}>${esc(s.t)}</td>`;
       }
@@ -270,11 +282,11 @@
     const nb = p => effectif().filter(a => present(a, p)).length;
     const table = l => `<table class="pres"><tbody>${l}</tbody></table>`;
     return `<div class="resume"><div class="carte"><b>${nb('J')}</b>présents le jour</div><div class="carte"><b>${nb('N')}</b>présents la nuit</div><div class="carte"><b>${tit.filter(a => !ST_GARDE.includes(g.pres[a.id])).length}</b>absents de la section</div></div>
-      <section class="carte"><h2>Professionnels de la section ${etat.section} <small>${tit.length} agents — liste fixe, modifiable dans ⚙ SPP de la section</small></h2>${table(tit.map(a => ligne(a, ST_GARDE.concat(ST_ABS), false)).join(''))}</section>
-      <div class="deux">
-        <section class="carte"><h2>SPP en renfort <small>${renf.length}</small></h2>${recherche('SPP', 'Ajouter un SPP')}${table(renf.map(a => ligne(a, ST_GARDE, true)).join(''))}</section>
+      <div class="deux" style="margin:0 0 12px">
         <section class="carte"><h2>Volontaires <small>${spv.length}</small></h2>${recherche('SPV', 'Ajouter un SPV')}${table(spv.map(a => ligne(a, ST_GARDE, true)).join(''))}</section>
-      </div>`;
+        <section class="carte"><h2>SPP en renfort <small>${renf.length}</small></h2>${recherche('SPP', 'Ajouter un SPP')}${table(renf.map(a => ligne(a, ST_GARDE, true)).join(''))}</section>
+      </div>
+      <section class="carte"><h2>Professionnels de la section ${etat.section} <small>${tit.length} agents — liste fixe, modifiable dans ⚙ SPP de la section</small></h2>${table(tit.map(a => ligne(a, ST_GARDE.concat(ST_ABS), false)).join(''))}</section>`;
   }
   function suggestions(type, texte) {
     const q = norm(texte), g = garde(), box = $('sugg-' + type); if (!box) return;
@@ -342,7 +354,7 @@
     const g = garde(), vac = p => Object.values(POSTES).filter(s => s.cell && !g.aff[p][s.id]).length;
     return `<div class="outils"><span class="etat ${g.enregistree ? 'oui' : 'non'}">${g.enregistree ? '✓ Garde enregistrée dans la base — les répartitions en tiennent compte' : 'Garde non enregistrée'}</span>
         <span class="aide">Postes vacants : ${vac('J')} le jour, ${vac('N')} la nuit</span><span class="pousse"></span>
-        <button data-act="imprimer">Imprimer les feuilles jour et nuit</button>
+        <button data-act="imprimer">Imprimer jour et nuit</button><button data-act="imprimer" data-per="J">Imprimer le jour</button><button data-act="imprimer" data-per="N">Imprimer la nuit</button>
         <button class="pr" data-act="enregistrer">${g.enregistree ? 'Enregistrer à nouveau' : 'Enregistrer dans la base'}</button>
         ${g.enregistree ? '<button data-act="suivante">Préparer la garde suivante ▶</button>' : ''}</div>
       <div class="fin"><div><section class="carte apercu">${feuilleHTML('J', false)}</section><section class="carte apercu">${feuilleHTML('N', false)}</section></div>
@@ -350,7 +362,9 @@
   }
 
   /* ---------- statistiques : tableau « Général » du classeur et historique par agent ---------- */
-  let vue = null, statAn = null, statAgent = null;
+  let vue = null, statAn = null, statAgent = null, statTri = { col: null, sens: 1 };
+  // Statistiques visibles : les professionnels de sa section et les volontaires, pas les professionnels des autres sections.
+  const visibleStat = a => !!a && (titulaire(a) || a.statut === 'SPV');
   const ORDRE = ['san', 'vlm', 'inc', 'epc', 'res'];
   function ficheHTML(a, an) {
     const l = (etat.journal[a.id] || []).filter(e => e.d.startsWith(an)).reverse(), c = comptes(l);
@@ -366,15 +380,19 @@
     const an = statAn || aujourdhui().slice(0, 4), annees = new Set([an, etat.date.slice(0, 4)]);
     for (const id in etat.journal) etat.journal[id].forEach(e => annees.add(e.d.slice(0, 4)));
     const deLAn = a => (etat.journal[a.id] || []).filter(e => e.d.startsWith(an));
-    const ligne = a => { const c = comptes(deLAn(a)); return `<tr data-act="stat-agent" data-id="${a.id}" class="${a.id === statAgent ? 'sel' : ''}"><td class="nom">${esc(nomAff(a))}</td>${ORDRE.map(f => `<td>${c[f]}</td>`).join('')}<td>${c.tot ? pct(c.san / c.tot) : '—'}</td><td>${c.tot ? pct((c.inc + c.epc) / c.tot) : '—'}</td><td><b>${c.tot}</b></td></tr>`; };
-    const table = l => `<table class="stat"><thead><tr><th>Nom</th>${ORDRE.map(f => `<th>${FAMS[f]}</th>`).join('')}<th>% sanitaire</th><th>% incendie</th><th>Nombre de gardes</th></tr></thead><tbody>${l.map(ligne).join('') || '<tr><td colspan="9">Aucun agent.</td></tr>'}</tbody></table>`;
-    const autres = etat.agents.filter(a => !titulaire(a) && deLAn(a).some(e => a.statut === 'SPV' || e.s === etat.section));
-    const sel = agent(statAgent);
+    const COLS = [['nom', 'Nom'], ...ORDRE.map(f => [f, FAMS[f]]), ['psan', '% sanitaire'], ['pinc', '% incendie'], ['tot', 'Nombre de gardes']];
+    const calc = a => { const c = comptes(deLAn(a)); return Object.assign(c, { a, nom: a.nom, psan: c.tot ? c.san / c.tot : -1, pinc: c.tot ? (c.inc + c.epc) / c.tot : -1 }); };
+    // Tri au clic sur un libellé de colonne ; sans tri, l'ordre de la liste des agents.
+    const trier = l => { const k = statTri.col; if (!k) return l; return l.sort((x, y) => statTri.sens * (k === 'nom' ? x.nom.localeCompare(y.nom) : x[k] - y[k]) || x.nom.localeCompare(y.nom)); };
+    const ligne = c => `<tr data-act="stat-agent" data-id="${c.a.id}" class="${c.a.id === statAgent ? 'sel' : ''}"><td class="nom">${esc(nomAff(c.a))}</td>${ORDRE.map(f => `<td>${c[f]}</td>`).join('')}<td>${c.tot ? pct(c.psan) : '—'}</td><td>${c.tot ? pct(c.pinc) : '—'}</td><td><b>${c.tot}</b></td></tr>`;
+    const table = l => `<table class="stat"><thead><tr>${COLS.map(([k, t]) => `<th data-act="stat-tri" data-col="${k}" class="${statTri.col === k ? 'tri' : ''}" title="Trier par cette colonne">${t}${statTri.col === k ? (statTri.sens > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${trier(l.map(calc)).map(ligne).join('') || '<tr><td colspan="9">Aucun agent.</td></tr>'}</tbody></table>`;
+    const autres = etat.agents.filter(a => a.statut === 'SPV' && deLAn(a).length);
+    const sel = visibleStat(agent(statAgent)) ? agent(statAgent) : null;
     return `<div class="outils"><h2 style="margin:0">Général année</h2><select data-chg="stat-an">${[...annees].sort().reverse().map(y => `<option ${y === an ? 'selected' : ''}>${y}</option>`).join('')}</select>
-        <span class="aide">Une garde = un jour : seul le piquet de la feuille de jour est compté. % sanitaire = sanitaire / total ; % incendie = (incendie + EPC) / total. Cliquer sur un agent pour voir son historique.</span></div>
+        <span class="aide">Une garde = un jour : seul le piquet de la feuille de jour est compté. % sanitaire = sanitaire / total ; % incendie = (incendie + EPC) / total. Cliquer sur un libellé de colonne pour trier, sur un agent pour voir son historique.</span></div>
       <div class="stats"><div>
         <section class="carte"><h2>Professionnels de la section ${etat.section}</h2>${table(titulaires())}</section>
-        <section class="carte" style="margin-top:12px"><h2>Renforts et volontaires <small>venus en garde en ${an} — toutes leurs gardes sont comptées</small></h2>${table(autres)}</section></div>
+        <section class="carte" style="margin-top:12px"><h2>Volontaires <small>venus en garde en ${an} — toutes leurs gardes sont comptées</small></h2>${table(autres)}</section></div>
         <section class="carte fiche">${sel ? ficheHTML(sel, an) : '<p class="note">Cliquer sur un agent du tableau pour afficher ses compteurs et son historique (dates de garde et piquets).</p>'}</section></div>`;
   }
 
@@ -385,17 +403,18 @@
   function agentsLignes() {
     const u = moi(), spp = fenetre === 'SPP', q = norm(filtre), sel = (l, v, att) => `<select ${att}>${l.map(x => `<option ${String(x) === String(v) ? 'selected' : ''}>${x}</option>`).join('')}</select>`;
     const l = listeParam().filter(a => !q || norm(nomAff(a)).includes(q) || norm(a.matricule).includes(q));
-    return l.map(a => `<tr><td><input class="nom" data-chg="ag" data-champ="nom" data-id="${a.id}" value="${esc(a.nom)}" placeholder="NOM">${a.chef ? '<span class="b b-chef" title="Compte de connexion : identifiant = matricule">chef de garde</span>' : ''}</td>
+    return l.map(a => `<tr><td><input class="nom" data-chg="ag" data-champ="nom" data-id="${a.id}" value="${esc(a.nom)}" placeholder="NOM"></td>
       <td><input class="nom mat" data-chg="ag" data-champ="matricule" data-id="${a.id}" value="${esc(a.matricule)}" placeholder="Matricule" inputmode="numeric"></td>
       <td>${sel(GRADES, a.grade, `data-chg="ag" data-champ="grade" data-id="${a.id}"`)}</td>
-      ${spp ? `<td>${a.chef ? 'S' + a.section : sel([u.section, '—'], a.section || '—', `data-chg="ag" data-champ="section" data-id="${a.id}"`)}</td><td>${sel(['24H', '12H'], a.regime, `data-chg="ag" data-champ="regime" data-id="${a.id}"`)}</td>` : ''}
+      ${spp ? `<td>${sel(a.chef ? [1, 2, 3, 4] : [u.section, '—'], a.section || '—', `data-chg="ag" data-champ="section" data-id="${a.id}" title="${a.chef ? 'Section de rattachement : en changer fait passer cet agent, et son compte, dans l’autre section' : 'Section de rattachement'}"`)}</td><td>${sel(a.id === u.id ? FONCTIONS : ['—'].concat(FONCTIONS), a.fonction || '—', `class="${a.chef ? 'fct' : ''}" data-chg="ag" data-champ="fonction" data-id="${a.id}" title="Une fonction donne un compte de connexion (identifiant : matricule)"`)}</td><td>${sel(['24H', '12H'], a.regime, `data-chg="ag" data-champ="regime" data-id="${a.id}"`)}</td>` : ''}
       <td class="cases">${Object.keys(compsDe(a)).map(c => `<label><input type="checkbox" data-chg="ag-comp" data-id="${a.id}" data-comp="${c}" ${a.comp.includes(c) ? 'checked' : ''}>${COMP[c]}</label>`).join('')}</td>
-      <td>${a.chef ? '' : `<button class="lien" data-act="ag-suppr" data-id="${a.id}" title="Supprimer cet agent">supprimer</button>`}</td></tr>`).join('') || `<tr><td colspan="${spp ? 7 : 5}">Aucun agent ne correspond.</td></tr>`;
+      <td>${a.chef ? '' : `<button class="lien" data-act="ag-suppr" data-id="${a.id}" title="Supprimer cet agent">supprimer</button>`}</td></tr>`).join('') || `<tr><td colspan="${spp ? 8 : 5}">Aucun agent ne correspond.</td></tr>`;
   }
   function rendreAgents() {
     const d = dlg(), c = d.querySelector('.defile'), y = c.scrollTop, u = moi(), n = listeParam().length;
     d.querySelector('tbody').innerHTML = agentsLignes(); c.scrollTop = y;
-    d.querySelector('.ag-nb').textContent = fenetre === 'SPP' ? `section ${u.section} · ${n} agents` : `${n} agents · toutes sections`;
+    d.querySelector('.ag-nb').textContent = fenetre === 'SPP' ? `${n} agents` : `${n} agents · toutes sections`;
+    const titre = d.querySelector('.ag-sec'); if (titre) titre.textContent = u.section;
   }
   function ouvrirParam(type) { if (!moi()) return; fenetre = type; filtre = ''; dlg().querySelector('.ag-filtre').value = ''; rendreAgents(); dlg().showModal(); }
 
@@ -415,7 +434,7 @@
       <span class="date"><button data-act="prec" title="Garde précédente">◀</button><strong>${esc(dateLongue(etat.date))}</strong><button data-act="suiv" title="Garde suivante">▶</button>
       <small>${ecartJ === 0 ? "aujourd'hui" : ecartJ > 0 ? 'dans ' + ecartJ + ' j' : 'il y a ' + (-ecartJ) + ' j'}${g.enregistree ? ' · enregistrée' : ''}</small></span>
       <span class="pousse"></span><button data-act="stats" class="${vue === 'stats' ? 'actif' : ''}" title="Tableau général de l’année, ratios et historique par agent">Statistiques</button><button data-act="param" data-type="SPP" title="Paramétrage : professionnels de la section ${etat.section}">⚙ SPP de la section</button><button data-act="param" data-type="SPV" title="Paramétrage : tous les volontaires">⚙ Volontaires</button>
-      <span class="qui">${esc(nomAff(u))}<small>chef de garde · section ${u.section}</small></span><button data-act="deconnexion">Déconnexion</button>`;
+      <span class="qui">${esc(nomAff(u))}<small>${esc(u.fonction.toLowerCase())} · section ${u.section}</small></span><button data-act="deconnexion">Déconnexion</button>`;
     $('etapes').innerHTML = ETAPES.map((t, i) => `<button data-act="etape" data-n="${i + 1}" class="${!vue && etat.etape === i + 1 ? 'actif' : ''}">${t}</button>`).join('');
     if (vue === 'stats') { $('contenu').innerHTML = statsHTML(); $('pied').innerHTML = ''; document.body.className = 'vue-stats'; return; }
     $('contenu').innerHTML = etat.etape === 1 ? etape1() : etat.etape === 2 ? etape2() : etape3();
@@ -430,7 +449,8 @@
     suivante: () => { etat.date = plus(etat.date, 4); etat.etape = 1; sauver(); },
     etape: d => { vue = null; etat.etape = +d.n; if (etat.etape === 3) preparerNuit(); sauver(); window.scrollTo(0, 0); },
     stats: () => { vue = vue === 'stats' ? null : 'stats'; rendre(); window.scrollTo(0, 0); },
-    'stat-agent': d => { statAgent = d.id; rendre(); },
+    'stat-agent': d => { if (visibleStat(agent(d.id))) { statAgent = d.id; rendre(); } },
+    'stat-tri': d => { statTri = statTri.col === d.col ? { col: d.col, sens: -statTri.sens } : { col: d.col, sens: d.col === 'nom' ? 1 : -1 }; rendre(); },
     'stat-an': (d, el) => { statAn = el.value; rendre(); },
     per: d => { per = d.per; if (per === 'N') preparerNuit(); sauver(); },
     pres: (d, el) => { garde().pres[d.id] = el.value; nettoyer(); sauver(); },
@@ -438,12 +458,13 @@
     'extra-creer': d => { const id = 'n' + (etat.seq++); etat.agents.push({ id, matricule: '', nom: d.nom, grade: d.type === 'SPP' ? 'SGT' : 'SAP', statut: d.type, section: null, regime: d.type === 'SPP' ? '24H' : '12H', chef: false, comp: [] }); actions['extra-ajout']({ id }); },
     'extra-suppr': d => { const g = garde(); g.extras = g.extras.filter(x => x !== d.id); delete g.pres[d.id]; nettoyer(); sauver(); },
     'menu-fermer': () => {},
+    vsav: (d, el) => { const g = garde(), v = nomsVsav(g); v[+d.i] = el.value.replace(/^\s*VSAV\s*/i, '').trim() || VSAV_DEFAUT[+d.i]; g.vsav = v; etat.vsav = v.slice(); sauver(); },
     retirer: d => { delete garde().aff[per][d.slot]; sauver(); },
     vider: () => { if (confirm('Retirer tous les agents de la feuille de ' + (per === 'J' ? 'jour' : 'nuit') + ' ?')) { garde().aff[per] = {}; sauver(); } },
     copier: () => { recopierJour(); sauver(); },
     libre: (d, el) => { const g = garde(); g.libre[per][d.cell] = el.value; sauver(false); if (d.cell === 'D4') { const x = document.querySelector('.centre [data-auto="G26"]'); if (x) x.textContent = el.value; } },
-    imprimer: () => { $('impression').innerHTML = `<div class="page">${feuilleHTML('J', false)}</div><div class="page">${feuilleHTML('N', false)}</div>`; window.print(); },
-    enregistrer: () => { const g = garde(); nettoyer(); ecrireJournal(etat.section, etat.date, g); g.enregistree = true; g.le = new Date().toISOString(); sauver(); },
+    imprimer: d => { $('impression').innerHTML = [...(d.per || 'JN')].map(p => `<div class="page">${feuilleHTML(p, false)}</div>`).join(''); window.print(); },
+    enregistrer: () => { const g = garde(); nettoyer(); g.vsav = nomsVsav(g); ecrireJournal(etat.section, etat.date, g); g.enregistree = true; g.le = new Date().toISOString(); sauver(); },
     param: d => ouvrirParam(d.type),
     'ag-fermer': () => dlg().close(),
     'ag-ajout': () => {
@@ -455,7 +476,16 @@
     ag: (d, el) => {
       const a = agent(d.id), u = moi(), v = el.value; if (!gerable(a)) return;
       if (d.champ === 'nom') a.nom = v.toUpperCase().trim(); else if (d.champ === 'matricule') a.matricule = v.trim();
-      else if (d.champ === 'section') { if (a.statut === 'SPP' && !a.chef) a.section = v === '—' ? null : u.section; }
+      else if (d.champ === 'section') {
+        if (a.statut !== 'SPP') return;
+        if (a.chef) { if ([1, 2, 3, 4].includes(+v)) a.section = +v; } else a.section = v === '—' ? null : u.section;
+        sauver(false); if (a.id === u.id) dlg().close(); else rendreAgents(); return; // en changeant sa propre section, on change de feuille
+      }
+      else if (d.champ === 'fonction') {
+        if (a.statut !== 'SPP') return;
+        const f = FONCTIONS.includes(v) ? v : ''; if (f || a.id !== u.id) { a.fonction = f; a.chef = !!f; if (a.chef && a.section == null) a.section = u.section; } // on ne retire pas sa propre fonction
+        sauver(false); rendreAgents(); return;
+      }
       else if (d.champ === 'grade' && GRADES.includes(v)) a.grade = v; else if (d.champ === 'regime' && a.statut === 'SPP') a.regime = v === '12H' ? '12H' : '24H';
       sauver(false);
     },

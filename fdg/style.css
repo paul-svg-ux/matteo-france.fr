@@ -94,6 +94,8 @@ table.fg { border-collapse: collapse; table-layout: fixed; width: 100%; backgrou
 .fg .p { background: #ffcc99; } .fg .g { background: #c0c0c0; } .fg .o { background: #ffcc00; } .fg .r { background: #fac090; }
 .fg .t1 { font-size: 2em; font-weight: 700; } .fg .t2 { font-size: 1.455em; font-weight: 700; } .fg .t3 { font-size: 1.09em; } .fg .t24 { font-size: 2.18em; font-weight: 700; }
 .fg td.libre { padding: 0; }
+.fg td.vsav input { width: 3.4em; border: 0; border-bottom: 1px dashed #8a6d4d; background: rgba(255, 255, 255, .55); text-align: center; font: inherit; padding: 0; outline: none; }
+.fg td.vsav input:focus { background: #fff; box-shadow: inset 0 0 0 2px var(--san); }
 .fg td.libre input { width: 100%; height: 100%; border: 0; background: transparent; text-align: center; font: inherit; padding: 0 2px; outline: none; }
 .fg.edition td.libre input:hover { background: rgba(255, 255, 255, .6); }
 .fg.edition td.libre input:focus { background: #fff; box-shadow: inset 0 0 0 2px var(--san); }
@@ -131,6 +133,7 @@ td.survol { background: #9fe0b2 !important; }
 .stats { display: grid; grid-template-columns: minmax(0, 3fr) minmax(360px, 2fr); gap: 12px; align-items: start; padding-bottom: 24px; }
 table.stat { border-collapse: collapse; width: 100%; font-size: 13px; }
 .stat th { text-align: center; padding: 5px 6px; background: #ffcc99; border: 1px solid #c9ced6; font-size: 12px; }
+.stat th[data-act] { cursor: pointer; user-select: none; } .stat th[data-act]:hover, .stat th.tri { background: #f5a65b; }
 .stat td { text-align: center; padding: 3px 6px; border: 1px solid #e3e6eb; font-variant-numeric: tabular-nums; }
 .stat th:first-child, .stat td.nom { text-align: left; } .stat td.nom { font-weight: 600; white-space: nowrap; }
 .stat tr[data-act] { cursor: pointer; } .stat tr[data-act]:hover td { background: #eef1f5; } .stat tr.sel td { background: #fff3b0; }
@@ -169,6 +172,7 @@ table.agents { border-collapse: collapse; width: 100%; font-size: 13px; }
 .demo button { display: flex; justify-content: space-between; gap: 6px; width: 100%; margin-bottom: 4px; text-align: left; font-size: 13px; }
 .sect { font-size: 13px; font-weight: 600; color: var(--texte); padding: 2px 8px; }
 .qui { display: grid; line-height: 1.2; text-align: right; font-weight: 600; font-size: 13px; }
+select.fct { color: #7a1f19; border-color: #efc3bf; background: #fdecea; font-weight: 600; }
 .b-chef { margin-left: 6px; color: #7a1f19; border-color: #efc3bf; background: #fdecea; }
 @media (max-width: 800px) { .login { grid-template-columns: 1fr; } .demo { grid-template-columns: 1fr 1fr; } }
 
