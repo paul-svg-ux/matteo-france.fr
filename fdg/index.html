@@ -15,14 +15,14 @@
 <dialog id="dlg-SPP">
   <div class="dlg-t">
     <h2>Professionnels de la section <span class="ag-sec"></span> <small class="ag-nb"></small></h2>
-    <input type="search" class="ag-filtre" placeholder="Filtrer : nom, matricule…">
+    <input type="search" class="ag-filtre" placeholder="Filtrer par nom…">
     <button data-act="ag-ajout">+ Ajouter un SPP</button>
     <span class="pousse"></span>
     <button class="pr" data-act="ag-fermer">Fermer</button>
   </div>
   <div class="defile">
     <table class="agents">
-      <thead><tr><th>Nom</th><th>Matricule</th><th>Grade</th><th>Section</th><th>Fonction</th><th>Régime</th><th>Compétences</th><th></th></tr></thead>
+      <thead><tr><th>Nom</th><th>Grade</th><th>Section</th><th>Fonction</th><th>Régime</th><th>Compétences</th><th></th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
@@ -31,14 +31,14 @@
 <dialog id="dlg-SPV">
   <div class="dlg-t">
     <h2>Volontaires <small class="ag-nb"></small></h2>
-    <input type="search" class="ag-filtre" placeholder="Filtrer : nom, matricule…">
+    <input type="search" class="ag-filtre" placeholder="Filtrer par nom…">
     <button data-act="ag-ajout">+ Ajouter un SPV</button>
     <span class="pousse"></span>
     <button class="pr" data-act="ag-fermer">Fermer</button>
   </div>
   <div class="defile">
     <table class="agents">
-      <thead><tr><th>Nom</th><th>Matricule</th><th>Grade</th><th>Compétences</th><th></th></tr></thead>
+      <thead><tr><th>Nom</th><th>Grade</th><th>Compétences</th><th></th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
@@ -46,6 +46,10 @@
 
 <div id="menu" hidden></div>
 <div id="impression"></div>
+<!-- Données réelles facultatives : fichier local, absent de la version publiée -->
+<script src="donnees.js" onerror="void 0"></script>
+<!-- Prototype : fichier fourni par le serveur, absent de la maquette -->
+<script src="config.js" onerror="void 0"></script>
 <script src="app.js"></script>
 </body>
 </html>
